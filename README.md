@@ -175,6 +175,7 @@ desktop **3.16+**):
 
 | Desktop version | Status |
 |---|---|
+| 4.2.1 | Assessed against the official installer package: zero breaking changes, no adaptation needed; verified on device |
 | 4.2.0 | Assessed against official sources and the installer package: zero breaking changes; since 1.1.1 the app supports 4.2.0's text/PDF attachment preview, credits-pack balance and subagent naming rules; verified on device |
 | 4.1.2 | Assessed against the official installer package: zero breaking changes, no adaptation needed; verified on device |
 | 4.0.0 | Assessed against official sources and the installer package: zero breaking changes, no adaptation needed; verified on device |
