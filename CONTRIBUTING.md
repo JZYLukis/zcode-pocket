@@ -102,9 +102,9 @@ may be closed without review — please open an issue instead.
 ## Building from source
 
 See the **Build** section in the README (Flutter 3.47.x recommended;
-`flutter pub get && flutter build apk --split-per-abi`).
+`cd app && flutter pub get && flutter build apk --split-per-abi`).
 
-**iOS.** `flutter build ios --release --no-codesign` needs macOS with Xcode.
+**iOS.** `cd app && flutter build ios --release --no-codesign` needs macOS with Xcode.
 The result is an unsigned build that must be signed with your own Apple ID
 before it can be installed on an iPhone (see **iOS** in the README). CI only
 builds the Android target, so if a change touches iOS-specific code —

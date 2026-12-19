@@ -112,15 +112,20 @@ send has been attempted, the uncertain-send rules from #9 apply.
 **Cost**: attachments cannot be queued (upload needs a connection); queued
 messages are replayed in order and stop at the first failure.
 
-## 11. Search is literal, local and occurrence-based
+## 11. Search is local and occurrence-based
 
 **Problem**: full-text search over a long conversation must work offline and
 match what the user sees.
-**Decision**: case-insensitive literal matching over loaded rows, occurrence
+**Decision**: case-insensitive matching over loaded rows with occurrence
 counts, previous/next navigation, and lazy loading of older history with an
 explicit "loaded range only" note while running or offline.
-**Cost**: very long histories need paging; search is not semantic and does not
-index reasoning content.
+**Cost**: very long histories need paging; search is local and not semantic.
+**Update (v1.0.9)**: search expanded beyond single-phrase literal matching to
+support space-separated multi-keyword AND matching, an optional regex toggle
+(with a catastrophic-backtracking pre-check), an optional thinking/reasoning
+blocks toggle (off by default), and a manual "Search earlier" action to load
+additional history beyond the 1,200-row automatic pass. Search remains local
+and non-semantic.
 
 ## 12. File access rides the artifact channel; no general byte-read method
 
@@ -131,8 +136,9 @@ directly.
 **Decision**: three layers. (1) Preview locally what already arrives: newly
 created HTML and plain-text files (Markdown/CSV/JSON/code) come with their
 full text in the change payload. (2) Workflow artifacts have a real byte
-channel (chunked reads): image artifacts preview, and any artifact —
-including binaries — can be downloaded and shared to the system share sheet.
+channel (chunked reads): image and PDF artifacts preview in-app (Android
+system renderer; iOS PDFKit from v1.1.1), and any artifact — including
+binaries — can be downloaded and shared to the system share sheet.
 (3) For conversation-generated files, a one-tap "Collect artifacts" command
 asks the agent to publish that turn's files as workflow artifacts, making
 them downloadable without paying tokens per byte. Binary artifacts that
@@ -166,9 +172,11 @@ baseline tests are part of CI.
 
 **Problem**: a client that holds account credentials must be auditable.
 **Decision**: no analytics or crash reporting; credentials live in the system
-keystore; Android backup is disabled; the public source tree is produced by an
-allow-listed `git archive` export with a sensitive-string, credential and image
-metadata check.
+secure storage (Android Keystore; iOS Keychain with first-unlock-this-device
+accessibility, not synced via iCloud); Android backup is disabled
+(`allowBackup=false`) and iOS app data directories are excluded from iCloud
+backup; the public source tree is produced by an allow-listed `git archive`
+export with a sensitive-string, credential and image metadata check.
 **Cost**: no field diagnostics from users; bugs are reproduced locally, and the
 export step is deliberately strict.
 
@@ -177,8 +185,10 @@ export step is deliberately strict.
 **Problem**: version numbers used to depend on whatever was installed on a
 test device.
 **Decision**: user-visible versions use SemVer; `versionCode` is
-`YYYYMMDDNN`; release builds embed the commit SHA in `versionName`; a release
-is an annotated tag that never moves.
+`YYYYMMDDNN`; internal candidate builds embed the commit SHA in
+`versionName`, while public release packages (from v1.0.1 onward, and all iOS
+IPAs) use plain SemVer matching the annotated release tag (v1.0.0 carried a
+commit suffix); a release is an annotated tag that never moves.
 **Cost**: version bookkeeping is manual at the release window; rebuilding the
 same version is discouraged, and a bad release is superseded by the next
 patch.
@@ -187,10 +197,11 @@ patch.
 
 **Problem**: vendor speech engines are not portable and add large native
 dependencies.
-**Decision**: use Android's standard `SpeechRecognizer` when available, hide
-the entry when it is not, and keep optional transcript polishing behind
-user-supplied API keys. Vendor-specific engines are not part of the public
-build.
+**Decision**: use the platform's standard speech recognizer when available
+(Android's `SpeechRecognizer`; Apple's Speech framework / `SFSpeechRecognizer`
+on iOS), hide the entry when it is not, and keep optional transcript polishing
+behind user-supplied API keys. Vendor-specific engines are not part of the
+public build.
 **Cost**: recognition quality and availability depend on the device. Some
 devices ship no recognition service (the entry stays hidden); a few system
 builds expose one that never returns results to third-party apps, where the
@@ -211,15 +222,19 @@ compatibility checks and conservative fallbacks for write operations.
 **Problem**: building release APKs in CI would require the release key to
 live on the CI provider; secrets on hosted runners are a known exfiltration
 surface and would move the single point of trust off the maintainer's machine.
-**Decision**: releases are built and signed locally; CI never signs or
-publishes — it runs analysis, tests, a debug build and a
-release-configuration compile (no secrets, artifact discarded) to prove the
-public tree builds. The signing certificate SHA-256 and per-APK checksums
-are published (README "Verifying downloads"; CHANGELOG "Checksums" sections
-from v1.0.2 onward), so anyone can verify a downloaded APK against the
-published fingerprint.
-**Cost**: builds are not provenance-attested by CI; trust rests on the
-published fingerprint and checksums instead of on a CI trail.
+**Decision**: Android release APKs are built and signed locally; CI never
+signs or publishes — on every push it runs analysis, tests, a debug build and
+a release-configuration compile (no secrets, artifact discarded) to prove the
+public tree builds. For iOS, a manually triggered GitHub Actions workflow
+builds the **unsigned** IPA on the release tag and uploads it as a workflow
+artifact (still unsigned and never auto-published; see #26). The signing
+certificate SHA-256 (Android) and per-asset checksums are published (README
+"Verifying downloads"; `SHA256SUMS` attached to every release from v1.0.1
+onward, plus CHANGELOG "Checksums" sections for v1.0.0 and v1.0.2), and a
+release-verify workflow independently checks published release assets.
+**Cost**: Android APK builds are not provenance-attested by CI; trust rests on
+the published signing fingerprint, `SHA256SUMS`, and public release
+verification rather than on CI-hosted signing keys.
 
 ## 19. The public source tree is a filtered export, not the dev repo
 
@@ -292,8 +307,7 @@ landscape mode.
 **Update (v1.0.9)**: the split is now by form factor rather than a blanket
 ban — narrow screens (short edge <600dp) stay portrait-locked, while wide
 unfolded/tablet screens (≥600dp) follow system rotation with the existing
-dual-pane layout; the scan/preview workaround below also became per-device
-instead of global.
+dual-pane layout.
 
 ## 24. Errors are translated, not surfaced raw
 

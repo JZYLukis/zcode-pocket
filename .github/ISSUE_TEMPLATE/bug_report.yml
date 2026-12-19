@@ -14,7 +14,7 @@ body:
     attributes:
       label: App version
       description: |
-        Settings → About ZCode Pocket → version line (includes a commit id)
+        Settings → About ZCode Pocket → version line (e.g. 1.1.1; includes a commit id if present)
         Note: iOS is an experimental sideloaded build — iOS issues are welcome; please also include your iOS version, device model, and the signing tool you used (Sideloadly, AltStore, …).
     validations:
       required: true

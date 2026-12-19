@@ -67,7 +67,10 @@ https://github.com/user-attachments/assets/4e81ba59-6d69-4316-a5fc-67955c261c47
   switch computers when creating a task
 - Task home: all tasks grouped by time/project, project ordering (follows
   the desktop sidebar by default), pin, archive, batch actions
-- Official rewards: the home screen shows and claims rewards for the active
+- Official rewards (off by default): enable "Official welfare features" in
+  Settings → Welfare Center to use (while off, no official reward lookups,
+  home cards, or reward reminders run). Once enabled, the home screen shows
+  and claims rewards for the active
   account only, while Settings → Welfare Center lists reward package balances
   and campaign status across signed-in accounts for manual, account-by-account
   claiming (no batch "claim all" button). Claiming from Welfare Center first
@@ -168,7 +171,9 @@ attachments not previewable on the phone — see
   yourself, see [iOS](#ios))
 - A ZCode account you can sign in with, and a running desktop (or cloud
   session)
-- Logical screen width 320dp–840dp (portrait is the only main orientation)
+- Logical screen width 320dp–840dp (narrow screens stay portrait-locked; wide
+  screens, tablets, and unfolded foldables with short edge ≥600dp follow
+  system rotation)
 
 Desktop compatibility (pairing uses the account-based channel, which needs
 desktop **3.16+**):
@@ -177,8 +182,8 @@ desktop **3.16+**):
 |---|---|
 | 4.2.1 | Assessed against the official installer package: zero breaking changes, no adaptation needed; verified on device |
 | 4.2.0 | Assessed against official sources and the installer package: zero breaking changes; since 1.1.1 the app supports 4.2.0's text/PDF attachment preview, credits-pack balance and subagent naming rules; verified on device |
-| 4.1.2 | Assessed against the official installer package: zero breaking changes, no adaptation needed; verified on device |
-| 4.0.0 | Assessed against official sources and the installer package: zero breaking changes, no adaptation needed; verified on device |
+| 4.1.2 | Assessed against the official installer package and 4.0.0–4.2.0 source diff: zero breaking changes; since 1.1.0 supports built-in subagent 3-state, parked state and latest-turn file-changes entry, and since 1.1.1 adapts to inactive-workspace open rejection; verified on device |
+| 4.0.0 | Assessed against official sources and the installer package: zero breaking changes; since 1.1.0 supports optional file rewind on edit-resend and parallel workflow stage progress; verified on device |
 | 3.19.1 | Assessed against the official installer package: zero breaking changes, no adaptation needed; verified on device |
 | 3.19.0 | Assessed against the official installer package: zero breaking changes, no adaptation needed; verified on device |
 | 3.18.2 | Assessed against the official installer package and sources: zero breaking changes, no adaptation needed; verified on device |
@@ -309,21 +314,23 @@ You don't have to trust the APKs — you can verify them:
    apksigner verify --print-certs zcode-pocket-<version>-arm64-v8a.apk
    ```
 
-2. **Checksums**. Recent releases (v1.0.2 onward) ship a `SHA256SUMS`
-   file listing the SHA-256 of every asset (APKs and the iOS IPA);
-   digests of earlier versions are also kept in the CHANGELOG.md
-   "Checksums" sections. Put the file next to your download and run
-   `sha256sum -c SHA256SUMS`, or compare a single file with
-   `sha256sum <apk>`.
+2. **Checksums**. From v1.0.1 onward, every release ships a `SHA256SUMS`
+   file listing the SHA-256 of every published asset (including the unsigned
+   iOS IPA from v1.1.0 onward); digests for v1.0.0 (and the re-signed v1.0.2
+   APKs) are also kept in the CHANGELOG.md "Checksums" sections. Put the file
+   next to your download and run `sha256sum -c SHA256SUMS`, or compare a
+   single file with `sha256sum <apk>`.
 
 3. **Provenance**. Each release is built from this repository at the release
-   tag (recorded in the release notes). When present, the APK's `versionName`
-   embeds the commit it was actually built from — e.g. v1.0.0 is
-   `1.0.0-7fe66058e900`; check it with `aapt dump badging <apk> | head -1`.
-   CI builds the same tree on every push (analyze + tests + debug and
-   release compile), so the released source is continuously
-   machine-verified. Self-built APKs are debug-signed unless you configure
-   your own keystore (see below), so their signature will differ by design.
+   tag (recorded in the release notes). From v1.0.1 onward, public release
+   packages (APKs and iOS IPAs) use plain SemVer matching the release tag
+   (e.g. `1.1.1`), while the initial v1.0.0 release embedded the commit it
+   was built from (`1.0.0-7fe66058e900`); check an APK with
+   `aapt dump badging <apk> | head -1`. CI builds the same tree on every push
+   (analyze + tests + debug and release compile), so the released source is
+   continuously machine-verified. Self-built APKs are debug-signed unless you
+   configure your own keystore (see below), so their signature will differ by
+   design.
 
 **The iOS IPA is unsigned**, so there is no certificate fingerprint to
 verify: check its SHA-256 against `SHA256SUMS` in the release. The IPA is
@@ -335,6 +342,7 @@ install, so the Android fingerprint above does not apply.
 ## Build
 
 ```bash
+cd app
 flutter pub get
 flutter build apk --split-per-abi
 ```
@@ -346,6 +354,7 @@ distribution.
 iOS (needs macOS + Xcode):
 
 ```bash
+cd app
 flutter build ios --release --no-codesign
 ```
 
@@ -425,22 +434,28 @@ in settings.
   caches and the notification ledger live as plain JSON inside the app's
   private storage (never in cloud backups, and not readable by other apps on
   a non-rooted device). You can clear them anytime from
-  Settings → About → "Clear local cache"; drafts, queued messages, accounts
-  and settings are not affected.
+  Settings → About ZCode Pocket → "Clear local cache"; drafts, queued
+  messages, accounts and settings are not affected.
 
 
 ### In-app updates and network access
 
-"Software update" (Settings → Software update, on by default, can be
-turned off) accesses GitHub Releases (`api.github.com` / `github.com`
-and its download domains, or a public mirror) to check for and download
-updates. Downloads are verified against the officially published
-SHA-256 before anything is installed. In-app installation requires the
-system "allow this app to install apps" grant, requested only when you
-tap "Update now". Beyond that, the app talks to a third-party service only
-when you configure it yourself: external plan quota queries go directly to
-the providers you add (with your own API keys), and optional transcript
-polishing goes to the LLM provider you chose in settings.
+"Software update" and the "In-app updates" switch live under
+Settings → About ZCode Pocket (Android only; hidden on iOS). On startup
+(throttled to once every 24 hours) or when you tap "Software update"
+manually, the app queries the GitHub Releases API (`api.github.com`) to
+check for a newer version. The "In-app updates" switch is on by default;
+turning it off disables in-app downloads and install-permission requests
+(the app still notifies you when a newer release is available so you can
+download it manually). When enabled, tapping "Update now" fetches the APK
+from `github.com` and its download domains (falling back to a public
+mirror), verifies it against the officially published SHA-256 before
+anything is installed, and requests the system "allow this app to install
+apps" grant only at that time. Beyond that, the app talks to a third-party
+service only when you configure it yourself: external plan quota queries
+go directly to the providers you add (with your own API keys), and
+optional transcript polishing goes to the LLM provider you chose in
+settings.
 
 ## Known limitations
 
@@ -479,6 +494,11 @@ status and workaround.
 - The prebuilt APK and your own build have different signatures; switching
   between them requires uninstalling, which erases local data (no cloud
   backup).
+- Voice input in the public build ships no bundled speech engine and depends
+  on the device's system recognition service (Android `SpeechRecognizer`, see
+  [Voice input](#voice-input); Apple speech recognition on iOS, see
+  [iOS](#ios)); there is no in-app fallback on devices without a working
+  service.
 - Not applicable to HarmonyOS NEXT (Android APK).
 - Verified mainly on mainstream Android and foldable devices; other devices
   are welcome to open issues.

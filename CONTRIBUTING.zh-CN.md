@@ -56,8 +56,8 @@ issue 是报告，不是对具体修复或版本的承诺。
 
 ## 从源码构建
 
-见 README 的**构建**一节（推荐 Flutter 3.47.x；`flutter pub get && flutter build apk --split-per-abi`）。
+见 README 的**构建**一节（推荐 Flutter 3.47.x；`cd app && flutter pub get && flutter build apk --split-per-abi`）。
 
-**iOS。** `flutter build ios --release --no-codesign` 需要 macOS 与 Xcode，产物未签名，须用你自己的 Apple ID 签名后才能装到 iPhone（见 README「iOS 版」一节）。CI 只构建 Android，改动若涉及 iOS 专属代码（`app/ios/`，或 `app/lib/` 下的平台分支），请在 PR 里说明：iOS 构建由维护者验证，每个发布版的 IPA 由本仓库的「iOS IPA (unsigned)」工作流在发布 tag 上构建。
+**iOS。** `cd app && flutter build ios --release --no-codesign` 需要 macOS 与 Xcode，产物未签名，须用你自己的 Apple ID 签名后才能装到 iPhone（见 README「iOS 版」一节）。CI 只构建 Android，改动若涉及 iOS 专属代码（`app/ios/`，或 `app/lib/` 下的平台分支），请在 PR 里说明：iOS 构建由维护者验证，每个发布版的 IPA 由本仓库的「iOS IPA (unsigned)」工作流在发布 tag 上构建。
 
 注意：这是一个非官方的第三方客户端。任何依赖官方 Web Remote Control 协议的功能，都可能需要先对照官方开源实现核实，才能在这里实现。

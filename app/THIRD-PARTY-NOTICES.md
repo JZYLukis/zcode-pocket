@@ -18,8 +18,8 @@ automation_client / device_info）最初移植自
 （MIT License，已停更仓库），类名已从 Zemote* 重命名为 Companion*；
 其后各模块持续对照官方开源实现进行了重写与加固（详见各文件内溯源
 注释）。上述文件头部均带 `SPDX-License-Identifier: MIT` 标记单文件
-来源；`lib/transport/` 其余模块（project_tree / protocol_drift /
-relay_v2 / z_transport）为本项目原创，不属移植范围。
+来源；`lib/transport/` 其余模块（marketing_client / project_tree /
+protocol_drift / relay_v2 / z_transport）为本项目原创，不属移植范围。
 
 MIT License 全文（内嵌于本文件，满足 MIT 保留许可声明的要求）：
 
@@ -67,7 +67,8 @@ paseo 的设计；仅参考设计，未复制其代码。
 
 ## 应用启动图标
 
-`android/app/src/main/res/mipmap-*/ic_launcher.png` 的 Z 图形取自
+`android/app/src/main/res/mipmap-*/ic_launcher.png` 与
+`ios/Runner/Assets.xcassets/AppIcon.appiconset/` 的 Z 图形取自
 ZCode 官方公开仓库的标识素材，并叠加了自有的渐变色带与 POCKET
 字样以示区分。ZCode 名称与标识的权利归其所有者；本项目为非官方
 第三方客户端，使用该元素仅为表明与 ZCode 的兼容关系，不代表官方
