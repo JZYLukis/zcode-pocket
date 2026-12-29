@@ -180,6 +180,7 @@ desktop **3.16+**):
 
 | Desktop version | Status |
 |---|---|
+| 4.2.2 – 4.2.3 | Assessed against the official installer package: fully protocol-compatible with 4.2.1, zero breaking changes, ready to connect with no adaptation needed (remote access defaults to shared mode on upgrade); verified on device |
 | 4.2.1 | Assessed against the official installer package: zero breaking changes, no adaptation needed; verified on device |
 | 4.2.0 | Assessed against official sources and the installer package: zero breaking changes; since 1.1.1 the app supports 4.2.0's text/PDF attachment preview, credits-pack balance and subagent naming rules; verified on device |
 | 4.1.2 | Assessed against the official installer package and 4.0.0–4.2.0 source diff: zero breaking changes; since 1.1.0 supports built-in subagent 3-state, parked state and latest-turn file-changes entry, and since 1.1.1 adapts to inactive-workspace open rejection; verified on device |
